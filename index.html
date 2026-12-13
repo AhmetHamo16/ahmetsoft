@@ -43,7 +43,7 @@ nav a:hover{color:var(--ink)}
 </style>
 <header><div class="wrap">
  <a class="logo" href="#top"><i>&lt;/&gt;</i>Ahmet Hamo</a>
- <nav><a href="#services" data-t="navS">Hizmetler</a><a href="#work" data-t="navW">Projeler</a><a href="#steps" data-t="navP">Nasıl çalışırım</a><a href="#contact" data-t="navC">İletişim</a></nav>
+ <nav><a href="#services" data-t="navS">Hizmetler</a><a href="#work" data-t="navW">Projeler</a><a href="#pricing" data-t="navF">Fiyatlar</a><a href="#contact" data-t="navC">İletişim</a></nav>
  <div class="lang" role="group" aria-label="Language"><button data-l="tr" aria-pressed="true">TR</button><button data-l="ar" aria-pressed="false">AR</button><button data-l="en" aria-pressed="false">EN</button></div>
 </div></header>
 
@@ -120,6 +120,26 @@ nav a:hover{color:var(--ink)}
 </div></section>
 
 <style>
+#pricing .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:36px}
+#pricing .grid>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column}
+#pricing .grid>div.hot{border:2px solid var(--mag)}
+#pricing h3{font-size:20px}
+#pricing .price{font-size:32px;font-weight:800;margin:10px 0 2px}
+#pricing .from{font-size:13px;color:var(--soft)}
+#pricing ul{padding-inline-start:18px;margin:14px 0 18px;color:var(--soft);flex:1}
+#pricing .btn{align-self:flex-start}
+#pricing .sub{color:var(--soft);max-width:44em}
+#pricing .care{margin-top:18px;padding:18px 22px;border-radius:14px;background:var(--sea);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+#pricing .care b{font-size:18px}
+</style>
+<section id="pricing"><div class="wrap">
+ <h2 data-t="prT">Paketler ve fiyatlar</h2>
+ <p class="sub" data-t="prS">Fiyatlar başlangıç fiyatıdır; işletmenize göre net teklif veririm. Alan adı (.com) ve hosting ilk yıl dahildir.</p>
+ <div class="grid" id="pr"></div>
+ <div class="care"><b data-t="cr1">Aylık bakım ve destek: 1.500 TL / ay</b><span data-t="cr2">Hosting, yedekleme, güncellemeler, küçük değişiklikler ve WhatsApp destek.</span></div>
+</div></section>
+
+<style>
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;margin-top:36px;border-top:3px solid var(--brown)}
 .steps div{padding:20px 20px 0 0}
 [dir=rtl] .steps div{padding:20px 0 0 20px}
@@ -176,12 +196,28 @@ aL:["Product options (colour, capacity), battery health and warranty for used ph
 st:[["We talk","I learn about your business and what you want."],["Plan and quote","Pages, features, timeline and price, written clearly."],["Build","A preview link at every stage."],["Launch and support","I put it live and show you how to use it."]],
 c:{wa:"Message on WhatsApp",ig:"Message on Instagram",em:"Send an email",gh:"My code on GitHub"}}
 };
+Object.assign(T.tr,{navF:"Fiyatlar",prT:"Paketler ve fiyatlar",prS:"Fiyatlar başlangıç fiyatıdır; işletmenize göre net teklif veririm. Alan adı (.com) ve hosting ilk yıl dahildir.",cr1:"Aylık bakım ve destek: 1.500 TL / ay",cr2:"Hosting, yedekleme, güncellemeler, küçük değişiklikler ve WhatsApp destek.",from:"başlayan fiyat",ask:"Teklif al",
+pr:[["Tanıtım sitesi","9.000 TL",["Tek sayfa, mobil uyumlu site","WhatsApp ve harita butonu","Google'da görünür (SEO)","5-7 günde teslim"]],
+["Online mağaza","22.000 TL",["Ürün kataloğu, sepet, kupon","Kapıda ödeme / havale","Yönetim paneli ve sipariş takibi","TR / AR / EN dil seçeneği"]],
+["Barkodlu kasa (POS)","15.000 TL",["Barkod okuyucu ile hızlı satış","Stok ve vardiya takibi","Fiş ve barkod etiketi yazdırma","Günlük / aylık satış raporu"]],
+["Tam paket","32.000 TL",["Online mağaza + kasa sistemi","Tek stok: mağaza ve dükkan birlikte","İkinci el için pil sağlığı ve garanti","1 ay ücretsiz bakım"],1]]});
+Object.assign(T.ar,{navF:"الأسعار",prT:"الباقات والأسعار",prS:"الأسعار تبدأ من الرقم المذكور، وأرسل لك عرضاً دقيقاً حسب محلك. اسم النطاق (.com) والاستضافة مشمولان في السنة الأولى.",cr1:"صيانة ودعم شهري: 1.500 ليرة / شهر",cr2:"استضافة، نسخ احتياطي، تحديثات، تعديلات صغيرة ودعم على واتساب.",from:"سعر يبدأ من",ask:"اطلب عرض سعر",
+pr:[["موقع تعريفي","9.000 TL",["صفحة واحدة متوافقة مع الموبايل","زر واتساب وخريطة","يظهر في جوجل (SEO)","تسليم خلال 5-7 أيام"]],
+["متجر إلكتروني","22.000 TL",["كتالوج منتجات، سلة، كوبونات","دفع عند الاستلام / تحويل","لوحة تحكم وتتبع الطلبات","عربي / تركي / إنجليزي"]],
+["كاشير بالباركود (POS)","15.000 TL",["بيع سريع بقارئ الباركود","متابعة المخزون والورديات","طباعة إيصالات وملصقات باركود","تقارير مبيعات يومية وشهرية"]],
+["الباقة الكاملة","32.000 TL",["متجر إلكتروني + نظام كاشير","مخزون واحد للمتجر والمحل","صحة البطارية والضمان للمستعمل","شهر صيانة مجاني"],1]]});
+Object.assign(T.en,{navF:"Pricing",prT:"Packages and pricing",prS:"Prices are starting prices; I send an exact quote for your business. Domain (.com) and hosting are included for the first year.",cr1:"Monthly care and support: 1,500 TL / month",cr2:"Hosting, backups, updates, small changes and WhatsApp support.",from:"starting price",ask:"Get a quote",
+pr:[["Business site","9,000 TL",["One-page, mobile-first site","WhatsApp and map buttons","Visible on Google (SEO)","Delivered in 5-7 days"]],
+["Online store","22,000 TL",["Catalog, cart, coupons","Cash on delivery / bank transfer","Admin panel and order tracking","TR / AR / EN languages"]],
+["Barcode POS","15,000 TL",["Fast barcode sales","Stock and shift tracking","Receipt and barcode label printing","Daily / monthly sales reports"]],
+["Full package","32,000 TL",["Online store + POS","One stock for store and shop","Battery health and warranty for used phones","1 month free care"],1]]});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function set(l){
  const t=T[l];document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
  document.querySelectorAll("[data-t]").forEach(e=>{if(t[e.dataset.t])e.textContent=t[e.dataset.t]});
  document.getElementById("svc").innerHTML=t.svc.map(([i,h,p])=>`<div><svg viewBox="0 0 24 24" aria-hidden="true">${ic[i]}</svg><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("");
  document.getElementById("aL").innerHTML=t.aL.map(x=>`<li>${esc(x)}</li>`).join("");
+ document.getElementById("pr").innerHTML=t.pr.map(([h,p,l,hot])=>`<div${hot?' class="hot"':''}><h3>${esc(h)}</h3><div class="price">${esc(p)}</div><div class="from">${esc(t.from)}</div><ul>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><a class="btn${hot?" main":""}" href="#contact">${esc(t.ask)}</a></div>`).join("");
  document.getElementById("st").innerHTML=t.st.map(([b,p])=>`<div><b>${esc(b)}</b><p>${esc(p)}</p></div>`).join("");
  const L=[];
  if(CONFIG.whatsapp)L.push([`https://wa.me/${CONFIG.whatsapp.replace(/\D/g,"")}`,t.c.wa,"+"+CONFIG.whatsapp.replace(/\D/g,""),1]);
