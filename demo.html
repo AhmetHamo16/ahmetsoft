@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kasa Demo | AhmetSoft</title>
+<meta name="claude:search" content="An interactive point-of-sale demo for a phone shop, in Turkish and Arabic. Visitors scan or tap products, build a cart, take cash or card payment, see a receipt, and watch stock and daily sales update. Looks like a clean cashier app with a dark sidebar and product tiles.">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef4f6,#0d1c24);--card:light-dark(#fff,#132a35);--ink:light-dark(#13242e,#e6f1f4);--soft:light-dark(#5a6b73,#a9bec6);--line:light-dark(#dbe5e8,#24414e);--side:#13242e;--mag:#d6127e;--ok:#11875d;--warn:#b25b00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Overpass,"Noto Kufi Arabic",system-ui,sans-serif}
+[dir=rtl] body{font-family:"Noto Kufi Arabic",Overpass,system-ui,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--side);color:#e6f1f4;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.top b{font-size:18px}
+.top .tag{font-size:12px;background:var(--mag);padding:3px 10px;border-radius:99px;font-weight:700}
+.top .sp{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.top a{color:#bfe3ee;font-weight:600;text-decoration:none}
+.lang button{background:none;border:1px solid #2c4a58;color:#a9bec6;border-radius:8px;min-width:44px;min-height:36px;font-weight:700}
+.lang button[aria-pressed=true]{background:#e6f1f4;color:#13242e}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16px;max-width:1300px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stats small{color:var(--soft);display:block}
+.stats strong{font-size:22px}
+.scan{display:flex;gap:8px;margin-bottom:12px}
+.scan input{flex:1;min-height:46px;border:2px solid var(--ink);border-radius:10px;padding:0 14px;background:var(--card);color:var(--ink);font-size:16px}
+.scan button{min-height:46px;padding:0 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:800}
+.hint{font-size:13px;color:var(--soft);margin:-4px 0 12px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cats button{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.cats button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:start;color:var(--ink);display:flex;flex-direction:column;gap:4px;min-height:150px}
+.p:hover{border-color:var(--mag)}
+.p .ic{font-size:13px;font-weight:800;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--bg)}
+.p b{font-size:14px;line-height:1.25}
+.p .pr{font-size:17px;font-weight:800;margin-top:auto}
+.p .meta{font-size:12px;color:var(--soft)}
+.badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;align-self:flex-start}
+.b-new{background:#dcf3e8;color:#0b5e40}.b-used{background:#fff1dc;color:#7a3e00}.b-low{background:#fde2ee;color:#8c0b52}
+.p[disabled]{opacity:.45;cursor:not-allowed}
+</style>
+<header class="top">
+ <b>AhmetSoft Kasa</b><span class="tag" data-t="demoTag">DEMO</span>
+ <div class="sp"><a href="index.html" data-t="back">← Ana sayfa</a>
+ <div class="lang" role="group" aria-label="Language"><button data-l="tr" aria-pressed="true">TR</button><button data-l="ar" aria-pressed="false">AR</button></div></div>
+</header>
+<div class="wrap">
+<main>
+ <div class="stats">
+  <div><small data-t="sToday">Bugünkü satış</small><strong id="sTot">0 ₺</strong></div>
+  <div><small data-t="sCount">Fiş sayısı</small><strong id="sCnt">0</strong></div>
+  <div><small data-t="sLow">Az kalan stok</small><strong id="sLow">0</strong></div>
+ </div>
+ <form class="scan" id="scanF">
+  <input id="code" inputmode="numeric" autocomplete="off" aria-label="Barkod" data-ph="ph" placeholder="Barkodu okutun veya yazın">
+  <button type="submit" data-t="add">Ekle</button>
+  <button type="button" id="rand" data-t="scan" style="background:var(--mag);color:#fff">Okut</button>
+ </form>
+ <p class="hint" data-t="hint">Deneyin: "Okut" butonu rastgele bir ürünün barkodunu okutur. Ürünlere dokunarak da ekleyebilirsiniz.</p>
+ <div class="cats" id="cats"></div>
+ <div class="grid" id="grid"></div>
+</main>
+
+<style>
+aside{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-self:start;position:sticky;top:12px}
+aside h2{margin:0 0 10px;font-size:18px}
+.cart{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}
+.cart li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cart li span{font-size:13px;color:var(--soft)}
+.q{display:flex;gap:6px;align-items:center;grid-row:span 2}
+.q button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800}
+.empty{color:var(--soft);padding:24px 0;text-align:center}
+.tot{display:flex;justify-content:space-between;font-size:22px;font-weight:800;margin:12px 0}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pay button{min-height:52px;border-radius:10px;border:0;font-weight:800;font-size:16px;color:#fff}
+.cash{background:var(--ok)}.card{background:var(--ink);color:var(--bg)!important}
+.pay button:disabled{opacity:.4;cursor:not-allowed}
+.clr{margin-top:8px;background:none;border:0;color:var(--soft);text-decoration:underline;min-height:36px}
+</style>
+<aside aria-label="Sepet">
+ <h2 data-t="cart">Sepet</h2>
+ <ul class="cart" id="cart"></ul>
+ <div class="tot"><span data-t="total">Toplam</span><span id="tot">0 ₺</span></div>
+ <div class="pay"><button class="cash" id="payCash" data-t="cash">Nakit</button><button class="card" id="payCard" data-t="cardPay">Kart</button></div>
+ <button class="clr" id="clr" data-t="clear">Sepeti temizle</button>
+</aside>
+</div>
+
+<style>
+dialog{border:0;border-radius:14px;padding:0;max-width:340px;width:92vw;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(13,28,36,.6)}
+.rc{padding:20px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.rc h3{text-align:center;margin:0 0 4px;font-family:Overpass,sans-serif}
+.rc .c{text-align:center;color:var(--soft);margin-bottom:10px}
+.rc table{width:100%;border-collapse:collapse}
+.rc td{padding:3px 0;vertical-align:top}.rc td:last-child{text-align:end;white-space:nowrap}
+.rc .t td{border-top:1px dashed var(--soft);padding-top:8px;font-weight:800;font-size:15px}
+.bc{display:flex;gap:2px;justify-content:center;height:40px;margin:12px 0 4px}
+.bc i{background:var(--ink);display:block}
+dialog .act{display:flex;gap:8px;padding:0 20px 20px}
+dialog .act button{flex:1;min-height:44px;border-radius:10px;border:0;background:var(--mag);color:#fff;font-weight:800}
+.toast{position:fixed;bottom:16px;inset-inline-start:50%;transform:translateX(-50%);background:var(--side);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+[dir=rtl] .toast{transform:translateX(50%)}
+.toast.on{opacity:1}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:8px 16px 24px}
+.foot a{color:var(--mag);font-weight:700}
+</style>
+<dialog id="rcpt"><div class="rc" id="rcBody"></div><div class="act"><button id="rcOk" data-t="newSale">Yeni satış</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<p class="foot"><span data-t="foot">Bu bir demodur, ürünler ve fiyatlar örnektir. Kendi dükkanınız için:</span> <a href="https://wa.me/905064188600">WhatsApp 0506 418 86 00</a></p>
+
+<script>
+{
+const T={
+tr:{demoTag:"DEMO",back:"← Ana sayfa",sToday:"Bugünkü satış",sCount:"Fiş sayısı",sLow:"Az kalan stok",ph:"Barkodu okutun veya yazın",add:"Ekle",scan:"Okut",hint:"Deneyin: \"Okut\" butonu rastgele bir ürünün barkodunu okutur. Ürünlere dokunarak da ekleyebilirsiniz.",cart:"Sepet",total:"Toplam",cash:"Nakit",cardPay:"Kart",clear:"Sepeti temizle",newSale:"Yeni satış",foot:"Bu bir demodur, ürünler ve fiyatlar örnektir. Kendi dükkanınız için:",
+all:"Tümü",phone:"Telefon",acc:"Aksesuar",svc:"Servis",new:"Sıfır",used:"2. el",bat:"Pil",stock:"Stok",low:"Az kaldı",out:"Tükendi",empty:"Sepet boş. Bir ürün okutun.",added:"eklendi",notFound:"Barkod bulunamadı",noStock:"Stokta yok",paid:"Ödeme",receipt:"SATIŞ FİŞİ",shop:"Demo Telefon Mağazası",warranty:"Garanti"},
+ar:{demoTag:"تجريبي",back:"→ الصفحة الرئيسية",sToday:"مبيعات اليوم",sCount:"عدد الإيصالات",sLow:"مخزون قليل",ph:"امسح الباركود أو اكتبه",add:"أضف",scan:"امسح",hint:"جرّب: زر \"امسح\" بيمسح باركود منتج عشوائي، أو اكبس على المنتج لتضيفه.",cart:"السلة",total:"المجموع",cash:"نقدي",cardPay:"بطاقة",clear:"إفراغ السلة",newSale:"بيعة جديدة",foot:"هذا عرض تجريبي، المنتجات والأسعار أمثلة. لمحلك:",
+all:"الكل",phone:"موبايلات",acc:"إكسسوارات",svc:"صيانة",new:"جديد",used:"مستعمل",bat:"البطارية",stock:"المخزون",low:"قليل",out:"نفد",empty:"السلة فاضية. امسح منتج.",added:"انضاف",notFound:"الباركود غير موجود",noStock:"نفد من المخزون",paid:"الدفع",receipt:"إيصال بيع",shop:"محل موبايلات تجريبي",warranty:"الضمان"}
+};
+const P=[
+{id:"8690001000011",n:"iPhone 15 128GB",c:"phone",cond:"new",pr:52999,st:4,w:"24 ay"},
+{id:"8690001000028",n:"iPhone 13 128GB",c:"phone",cond:"used",bat:88,pr:24500,st:2,w:"6 ay"},
+{id:"8690001000035",n:"Samsung Galaxy S24",c:"phone",cond:"new",pr:38999,st:5,w:"24 ay"},
+{id:"8690001000042",n:"Samsung Galaxy A55",c:"phone",cond:"new",pr:17499,st:7,w:"24 ay"},
+{id:"8690001000059",n:"Xiaomi Redmi Note 13",c:"phone",cond:"new",pr:11299,st:9,w:"24 ay"},
+{id:"8690001000066",n:"iPhone 12 64GB",c:"phone",cond:"used",bat:81,pr:15900,st:1,w:"3 ay"},
+{id:"8690001000073",n:"20W USB-C Şarj Adaptörü",c:"acc",pr:449,st:25},
+{id:"8690001000080",n:"Şeffaf Silikon Kılıf",c:"acc",pr:199,st:40},
+{id:"8690001000097",n:"Ekran Koruyucu Cam",c:"acc",pr:149,st:3},
+{id:"8690001000103",n:"Kablosuz Kulaklık",c:"acc",pr:1299,st:12},
+{id:"8690001000110",n:"Ekran Değişimi",c:"svc",pr:2500,st:99},
+{id:"8690001000127",n:"Batarya Değişimi",c:"svc",pr:1200,st:99}
+];
+let L="tr",cat="all",cart=[],sales={tot:0,cnt:0};
+const $=id=>document.getElementById(id);
+const tl=n=>new Intl.NumberFormat(L==="ar"?"ar-u-nu-latn":"tr-TR").format(n)+" ₺";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic={phone:"📱".length?"TEL":"",acc:"AKS",svc:"SRV"};
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1600)}
+function renderCats(){const t=T[L];$("cats").innerHTML=["all","phone","acc","svc"].map(c=>`<button data-c="${c}" aria-pressed="${c===cat}">${t[c]}</button>`).join("")}
+function renderGrid(){const t=T[L];$("grid").innerHTML=P.filter(p=>cat==="all"||p.c===cat).map(p=>{
+ const out=p.st<=0, low=p.st>0&&p.st<=3&&p.c!=="svc";
+ const b=p.c==="phone"?`<span class="badge ${p.cond==="new"?"b-new":"b-used"}">${p.cond==="new"?t.new:t.used+" · "+t.bat+" %"+p.bat}</span>`:"";
+ const sl=p.c==="svc"?"":`<span class="meta">${t.stock}: ${p.st}${low?` · <span class="badge b-low">${t.low}</span>`:""}${out?" · "+t.out:""}</span>`;
+ return `<button class="p" data-id="${p.id}"${out?" disabled":""}><span class="ic">${{phone:"TEL",acc:"AKS",svc:"SRV"}[p.c]}</span><b>${esc(p.n)}</b>${b}${sl}<span class="pr">${tl(p.pr)}</span><span class="meta">${p.id}</span></button>`}).join("");
+ $("sLow").textContent=P.filter(p=>p.c!=="svc"&&p.st<=3).length}
+function renderCart(){const t=T[L];
+ $("cart").innerHTML=cart.length?cart.map(i=>{const p=P.find(x=>x.id===i.id);return `<li><b>${esc(p.n)}</b><div class="q"><button data-m="${p.id}" aria-label="-">−</button><span>${i.q}</span><button data-p="${p.id}" aria-label="+">+</button></div><span>${tl(p.pr)} × ${i.q} = ${tl(p.pr*i.q)}</span></li>`}).join(""):`<li class="empty">${t.empty}</li>`;
+ const sum=cart.reduce((s,i)=>s+P.find(x=>x.id===i.id).pr*i.q,0);$("tot").textContent=tl(sum);
+ $("payCash").disabled=$("payCard").disabled=!cart.length;
+ $("sTot").textContent=tl(sales.tot);$("sCnt").textContent=sales.cnt}
+function add(id){const t=T[L];const p=P.find(x=>x.id===id);if(!p){toast(t.notFound);return}
+ const inCart=(cart.find(i=>i.id===id)||{q:0}).q;if(p.c!=="svc"&&inCart>=p.st){toast(t.noStock);return}
+ const c=cart.find(i=>i.id===id);c?c.q++:cart.push({id,q:1});toast(p.n+" "+t.added);renderCart()}
+function pay(kind){const t=T[L];if(!cart.length)return;
+ const lines=cart.map(i=>{const p=P.find(x=>x.id===i.id);if(p.c!=="svc")p.st-=i.q;return {p,q:i.q}});
+ const sum=lines.reduce((s,l)=>s+l.p.pr*l.q,0);sales.tot+=sum;sales.cnt++;
+ const d=new Date();const no=String(1000+sales.cnt);
+ let bars="";for(let k=0;k<34;k++){bars+=`<i style="width:${1+((no.charCodeAt(k%4)+k*7)%3)}px"></i>`}
+ $("rcBody").innerHTML=`<h3>${t.receipt}</h3><div class="c">${t.shop}<br>${d.toLocaleDateString(L==="ar"?"ar-u-nu-latn":"tr-TR")} ${d.toLocaleTimeString(L==="ar"?"ar-u-nu-latn":"tr-TR",{hour:"2-digit",minute:"2-digit"})} · #${no}</div><table>${lines.map(l=>`<tr><td>${l.q} × ${esc(l.p.n)}${l.p.w?`<br><small>${t.warranty}: ${esc(l.p.w)}${l.p.bat?` · ${t.bat} %${l.p.bat}`:""}</small>`:""}</td><td>${tl(l.p.pr*l.q)}</td></tr>`).join("")}<tr class="t"><td>${t.total}</td><td>${tl(sum)}</td></tr><tr><td>${t.paid}</td><td>${kind==="cash"?t.cash:t.cardPay}</td></tr></table><div class="bc" aria-hidden="true">${bars}</div><div class="c">${no}</div>`;
+ cart=[];renderGrid();renderCart();
+ const dl=$("rcpt");if(dl.showModal)dl.showModal();else dl.setAttribute("open","")}
+function lang(l){L=l;const t=T[l];document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=t[e.dataset.t]});$("code").placeholder=t.ph;
+ document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));renderCats();renderGrid();renderCart()}
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".p");if(b&&!b.disabled)add(b.dataset.id)});
+$("cats").addEventListener("click",e=>{const b=e.target.closest("button");if(b){cat=b.dataset.c;renderCats();renderGrid()}});
+$("cart").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.p)add(b.dataset.p);if(b.dataset.m){const c=cart.find(i=>i.id===b.dataset.m);c.q--;if(c.q<=0)cart=cart.filter(i=>i!==c);renderCart()}});
+$("scanF").addEventListener("submit",e=>{e.preventDefault();const v=$("code").value.trim();if(v)add(v);$("code").value="";$("code").focus()});
+$("rand").addEventListener("click",()=>{const av=P.filter(p=>p.st>0);const p=av[Math.floor(Math.random()*av.length)];$("code").value=p.id;setTimeout(()=>{add(p.id);$("code").value=""},350)});
+$("payCash").addEventListener("click",()=>pay("cash"));$("payCard").addEventListener("click",()=>pay("card"));
+$("clr").addEventListener("click",()=>{cart=[];renderCart()});
+$("rcOk").addEventListener("click",()=>{const d=$("rcpt");d.close?d.close():d.removeAttribute("open")});
+document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>lang(b.dataset.l)));
+lang("tr");
+}
+</script>
+</body>
+</html>
